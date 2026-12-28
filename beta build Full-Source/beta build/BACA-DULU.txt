@@ -1,0 +1,62 @@
+LEMBAH PERI 3D  /  v8  /  DANAU AWAN
+
+MEMULAI
+1. Ekstrak seluruh ZIP. Buka folder Lembah-Peri-3D-v8 di VS Code.
+2. Klik dua kali index.html untuk mencoba versi yang bisa diedit.
+   Gunakan Chrome atau Edge dengan akselerasi grafis aktif. Bisa dimainkan offline.
+3. Edit src/game.js, simpan dengan Ctrl+S, lalu muat ulang browser dengan Ctrl+R.
+   Coba ubah warna pertama di daftar roofs untuk mengganti salah satu warna atap.
+
+File Lembah-Peri-3D-v8.html di folder utama adalah salinan asli siap main.
+Mengedit src/game.js hanya memengaruhi index.html dan hasil ekspor baru.
+Untuk memindahkan peta antarfile, pilih Unduh simpanan di game lama,
+lalu Buka simpanan di game yang baru. Simpanan otomatis bisa berbeda tiap lokasi file.
+
+PANDUAN KODE
+index.html             Struktur menu, tombol dan kanvas 3D
+src/style.css          Warna, tampilan dan tata letak antarmuka
+src/game.js            Logika permainan, dunia 3D, kontrol, shader dan animasi
+assets/art.js          Gambar mini bangunan
+assets/catalog.js      Gambar tambahan untuk katalog
+assets/hud.js          Gambar tombol dan ikon
+assets/textures.js     Tekstur batu dan genteng
+assets/model.js        Geometri kambing dan ikan koi
+vendor/                Three.js r160 dan lisensi MIT
+
+Cari nama fungsi dengan Ctrl+F di src/game.js.
+  boot, frame                  Memulai permainan dan menggambar tiap frame
+  seedMap, lakeVillage8        Peta awal dan penempatan objek di Danau Awan
+  camera, lakeView8            Kendali kamera dan sudut pandang danau
+  makeObject, block, roof      Bentuk objek, dinding dan atap
+  register7, redraw7           Katalog objek dan menu bangunan
+  terrain, sculptBegin         Permukaan tanah dan penyuntingan kontur
+  rebuildWater, waterShade8    Bentuk dan tampilan permukaan air
+  reflectWater8                Pantulan pemandangan di air
+  light8, refreshQuality       Pencahayaan, kualitas grafis dan resolusi bayangan
+  save, valid                  Penyimpanan dan pemeriksaan data peta
+
+EKSPOR SETELAH MENGEDIT
+Jika ingin menjadikan index.html beserta kode dan asetnya satu file HTML,
+pasang Node.js dan jalankan perintah ini di terminal folder utama.
+  node ekspor.cjs
+
+Hasilnya ada di dist/Lembah-Peri-3D-v8-edit.html. Ekspor berikutnya
+menimpa file hasil ekspor sebelumnya. Script ini tidak memerlukan npm install.
+Jika menambah gambar dengan tautan eksternal, gambar itu perlu dikemas terpisah.
+
+MEMBANGUN ULANG RILIS ASLI
+Folder sumber-asli memuat salinan terpisah dari kode yang menghasilkan rilis v8.
+Gambar dan model masih tertanam di JavaScript sesuai susunan awal.
+template.html adalah bagian awal HTML yang dilengkapi oleh build.cjs.
+Untuk merakitnya, jalankan tiga perintah berikut dari terminal folder utama.
+Langkah npm install memerlukan internet bila paket belum tersedia di cache.
+  cd sumber-asli
+  npm install
+  npm run build
+
+Hasilnya ada di sumber-asli/dist/Lembah-Peri-3D-v8.html.
+Proses ini membaca kode di sumber-asli. Untuk perubahan di src, pakai ekspor.cjs.
+
+KREDIT
+Three.js 0.160.0, lisensi MIT di vendor/three-LICENSE.txt.
+Tekstur Castle Brick 07 dan Ceramic Roof 01 dari Poly Haven, CC0.

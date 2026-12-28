@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lembah Peri 3D • Danau Awan</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+
+<canvas id="view"></canvas>
+<header id="home" title="Kembali ke pusat kerajaan"><svg viewBox="0 0 40 40"><path d="M3 36V15h8v8h5V12h9v11h5v-8h7v21H23v-6a3 3 0 0 0-6 0v6zM1 14 7 4l6 10zm26 0 6-10 6 10zM13 11 20 0l8 11z"/></svg>
+<div><strong>Lembah Peri</strong><small id="rank">KERAJAAN</small></div>
+</header>
+<aside>
+<button id="undo" title="Urungkan (Ctrl+Z)"></button>
+<button id="redo" title="Ulangi (Ctrl+Y)"></button><i></i>
+<button id="cycle" title="Jeda atau lanjutkan waktu"></button>
+<div id="clock"></div>
+<input id="sun" type="range" min="0" max="1439" value="515" aria-label="Jam dunia"><i></i>
+<button id="quality" title="Ubah kualitas grafis"></button>
+<button id="help" title="Panduan, simpan dan buka peta"></button>
+</aside>
+<div id="score"><span id="count"></span><span id="coord"></span></div>
+<div id="nav">
+<button id="plus" title="Perbesar"></button>
+<button id="minus" title="Perkecil"></button>
+<button id="left" title="Putar kiri (Q)"></button>
+<button id="right" title="Putar kanan (E)"></button>
+<button id="mapbtn" title="Peta dunia (M)"></button>
+<button id="center" title="Kembali ke pusat (Home)"></button></div>
+<div id="map" hidden><canvas id="chart" width="480" height="480"></canvas>Klik peta untuk berpindah</div>
+<div id="hint"></div>
+<div id="edit" hidden><span id="who"></span>
+<button id="rotate" title="Putar bangunan (R)"></button>
+<input id="size" aria-label="Ukuran" type="range" min=".5" max="2.3" step=".05">
+<button id="paint" title="Warna"></button>
+<button id="copy" title="Salin bangunan"></button>
+<button id="remove" title="Hapus bangunan"></button>
+<button id="done">Selesai</button></div>
+<footer>
+<div id="tabs"></div>
+<div id="tools"></div>
+</footer>
+<div id="pie" hidden>Warna</div>
+<div id="toast" hidden></div>
+<div id="lens"></div>
+<div id="film"></div>
+<div id="undoBar"></div>
+<div id="settingBar">
+<button id="prefs" aria-label="Pengaturan"></button></div>
+<div id="handles" hidden><svg id="sight"><path id="outline"/></svg></div>
+<div id="craft" hidden>
+<div class="bar"><b id="workTitle"></b>
+<button title="Pilih warna" id="tone6" aria-label="Palet"></button>
+<button title="Ringkas pengaturan" id="fold6" aria-label="Ringkas">−</button></div>
+<div class="content">
+<div id="choices6"></div>
+<div id="meters6"></div>
+<div id="actions6">
+<button id="steps6" title="Batu bertingkat di tepi atap pelana">Undak</button>
+<button id="garden6" title="Tambahkan bunga di tembok">Bunga</button>
+<button id="gate6"></button>
+<button id="reset6"></button>
+<button id="play6" title="Ulangi animasi pembangunan" aria-label="Ulangi animasi">▷</button></div>
+</div></div>
+<div hidden id="span6"></div>
+
+<section id="windowPanel" hidden><b>Jendela</b>
+<div>
+<button data-casement="grid">Kisi kayu</button>
+<button data-casement="arch">Lengkung</button>
+<button data-casement="rose">Kaca patri</button>
+<button data-casement="cross">Silang</button></div><small>Klik dinding untuk memasang. Klik jendela untuk mengganti model, atau seret untuk memindahkannya.</small>
+</section>
+<section id="brushPanel" hidden><b id="brushName">Bukit</b>
+<label>Radius <input id="diam" type="range" min="2" max="14" step=".5" value="4.5"><output id="diamOut">4.5 m</output></label>
+<label><span id="strengthName">Kekuatan</span> <input id="str" type="range" min="15" max="200" value="100"><output id="strOut">100%</output></label><small id="brushNote"></small>
+</section>
+<section id="roadPanel" hidden><b>Jalan setapak</b>
+<label>Lebar <input type="range" id="roadSize" min="1.4" max="6" value="2.4" step=".2"><output id="roadValue">2.4 m</output></label><small>Seret hingga bertemu jalan lain atau air mancur. Tekan Esc untuk membatalkan.</small>
+</section>
+<section id="waterPanel" hidden><b id="wetTitle">Buat kolam</b>
+<div id="waterStyle">
+<button data-water="pond">Kolam</button>
+<button data-water="moat">Parit</button>
+<button data-water="round">Lingkaran</button></div>
+<label>Radius<input id="wetSize" aria-label="Radius kuas air" type="range" min="1" max="7" step=".5" value="3"><output id="wetValue">3.0 m</output></label><small id="wetNote"></small>
+</section>
+<div id="hud"></div>
+<div id="pops" hidden></div>
+<div id="fitbox" hidden></div>
+<div id="hoverTip" hidden></div>
+<nav id="townbar">
+ <button id="open7" title="Buka katalog bangunan (B)"><svg viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14M5 9h4M5 12h4M15 9h4M15 12h4"/></svg>Katalog <span>28</span></button>
+ <button id="tourLake8" title="Lihat danau atau turunkan kamera (L)">Danau Awan</button>
+<button id="show7" title="Buka kota contoh yang bisa diedit">Kota Lentera</button>
+ <button id="find7" title="Pindah ke bangunan berikutnya" hidden>Jelajah ›</button>
+</nav>
+<div id="badge7" hidden><span></span>
+<button title="Putar (R)" id="orient7">↻</button>
+<button id="cancel7" title="Selesai (Esc)">×</button></div>
+<dialog id="book7">
+ <div id="cover7">
+<div><small>LEMBAH PERI　 /　 KOLEKSI 07</small>
+<h2>Katalog bangunan</h2></div>
+<button id="close7" title="Tutup katalog" aria-label="Tutup">×</button></div>
+ <div id="genres7"></div>
+ <div id="tiles7"></div>
+ <div id="note7"><span>Klik model, lalu klik tanah untuk membangun.</span><span><kbd>R</kbd> Putar　 <kbd>Esc</kbd> Batal</span></div>
+</dialog>
+
+<button id="watch6" hidden title="Buka desa contoh dan ikuti tur 24 detik"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8Z"/></svg>Tur Serambi Awan</button>
+<div hidden id="tour6">
+<div><small>SERAMBI AWAN</small><b id="chapter6"></b></div>
+<button id="leave6">Mulai membangun</button><i id="progress6"></i></div>
+<div id="landing">Pilih alat untuk mulai membangun</div>
+<button id="exitCam" hidden>Keluar  ×</button>
+<dialog id="settings">
+<button id="closePref" style="float:right">Tutup</button>
+<h2>Lembah Peri <small style="opacity:.55;font-size:13px">v8</small>
+</h2>
+<small id="stats"></small>
+<label>Musim <select id="season"><option value="0">Gugur</option><option value="1">Semi</option><option value="2">Panas</option><option value="3">Dingin</option></select></label>
+<label>Hembusan angin <input type="range" id="breeze" min="0" max="200" value="95"></label>
+<label>Grafis <select id="gfx"><option value="0">Ringan</option><option value="1">Seimbang · otomatis</option><option value="2">Tinggi</option></select></label>
+<label>Jarak pandang <input type="range" id="mist" min="45" max="160" value="100"></label>
+<details id="effects8">
+<summary>Cahaya dan permukaan</summary>
+<label>Awan <input id="cloudControl8" type="range" min="0" max="100" value="60"></label>
+<label>Jejak cuaca <input id="ageControl8" type="range" min="0" max="100" value="88"></label>
+<label>Intensitas warna <input id="gradeControl8" type="range" min="0" max="100" value="77"></label>
+<label>Pantulan air <input id="mirrorControl8" type="checkbox" checked style="width:auto"></label>
+<small>Pantulan bangunan aktif di grafis Seimbang dan Tinggi. Mode Ringan menampilkan warna langit di air.</small>
+</details>
+<button id="skyview8">Ubah sudut kamera · L</button>
+<label>Garis lahan 120 × 120 m<input type="checkbox" id="showPlot" checked style="width:auto"></label>
+<div id="nav2"></div>
+<h4>Mulai dari</h4>
+<div id="newGame"></div>
+<h4>Simpanan dunia</h4>
+<div id="files"></div>
+</dialog>
+<dialog id="info">
+<button id="close">Tutup</button>
+<h2>Lembah Peri <small style="opacity:.55;font-size:13px">v8</small>
+</h2>
+<p><b>Danau Awan</b> · Pilih peta ini di Pengaturan untuk melihat danau dan pegunungan. Tekan L untuk berpindah antara panorama dan tampilan atas. Atur awan, warna, jejak cuaca, dan pantulan air lewat Cahaya dan permukaan.</p>
+<p><b>Kota Lentera</b> · Tekan B untuk memilih dari 28 bangunan. Putar dengan R, lalu klik lahan kosong untuk membangun. Tekan Esc untuk selesai. Klik Jelajah untuk melihat bangunan satu per satu.</p>
+<p><b>Padang Embun</b> · Garis persegi menandai lahan awal seluas 120 × 120 meter. Kamu tetap bisa membangun di luarnya. Matikan garis lewat Pengaturan. Peta contoh tersedia di bagian Mulai dari.</p>
+<p><b>Kamera</b> · Seret tombol kanan untuk mengorbit. Gunakan roda mouse untuk zoom, WASD untuk bergerak, Shift untuk mempercepat dan Q/E untuk berputar. Tekan M dan klik peta untuk berpindah jauh. Tekan Home untuk kembali ke pusat. G berpindah antara grafis ringan dan seimbang otomatis.</p>
+<p><b>Bangun</b> · Pilih ikon kastel lalu Pondok atau Menara. Klik sekali untuk ukuran awal. Seret dari tengah untuk menentukan ukuran dengan kerangka kayu. Merah berarti lokasi terhalang. Lepas untuk membangun. Tekan R untuk memutar 45°.</p>
+<p><b>Edit bentuk</b> · Klik kanan singkat pada pondok, menara, atau tembok. Panel juga muncul sesudah membangun. Tarik panah ganda di atas untuk mengubah atap. Tarik lambang pilar untuk mengangkat lantai. Undak membuat tepi atap pelana bertingkat. Gunakan lingkaran warna untuk mengecat dan klik tulisan di tengah palet untuk berganti bahan. Tombol Otomatis mengembalikan susunan standar pintu dan jendela. Ctrl+Z untuk urung.</p>
+<p><b>Tembok</b> · Gambar dengan menyeret alat Tembok. Geser titik putih untuk membengkokkan atau memindahkan ujung. Klik kanan di bagian tertentu lalu tarik panah ke atas atau ke bawah untuk mengubah tinggi setempat. Penggeser Tinggi meratakan seluruh tembok. Arkade menghasilkan deretan lengkung. Pilih Polos dan Bunga untuk pagar taman.</p>
+<p><b>Tur</b> · Tekan Tur Serambi Awan di lahan kosong untuk memainkan contoh yang bisa diedit. Gunakan ikon kamera untuk memutar ulang pembangunan. Tekan Esc untuk keluar dari tur.</p>
+<p><b>Pintu dan jendela</b> · Pilih ikon jendela, lalu seret komponen yang ada ke dinding rumah, menara, atau gedung lain. Klik dinding untuk menambah. Letakkan jendela atau cerobong pada atap pelana. Hapus menghilangkan komponen yang diklik. Esc membatalkan gerakan.</p>
+<p><b>Foto</b> · Pilih Menara malam untuk melihat cahaya jendela dari dekat. Tekan Home untuk kembali ke tengah peta.</p>
+<p><b>Waktu</b> · Satu hari berlangsung 6 menit. Geser jam untuk melompat waktu dan gunakan tombol jeda untuk berhenti.</p>
+<p><b>Pohon</b> · Pilih Hapus lalu klik daun atau batang. Di mode Atur, klik pohon lalu tekan Delete. Ctrl+Z mengembalikan pohon, termasuk pohon hutan.</p>
+<p><b>Tanah</b> · Klik, tahan, atau seret kuas. Pilih Dataran tinggi untuk membentuk bukit bertingkat dengan puncak datar. Ratakan memakai tinggi tempat kamu mulai. Haluskan untuk melunakkan lereng dan Pulihkan untuk kembali ke bentuk asal. Esc membatalkan satu sapuan.</p>
+<p><b>Air</b> · Klik untuk langsung menggali kolam berisi air. Seret membentuk lingkaran tertutup untuk mengisi tengahnya. Parit menyisakan daratan di tengah. Untuk Lingkaran, tarik dari pusat ke tepi. Tanah yang dinaikkan di atas air tetap menjadi pulau. Jembatan boleh melintasi air.</p>
+<p><b>Jalan dan air</b> · Jalan yang bersilangan menyatu. Arahkan jalan ke air mancur untuk membuat pelataran melingkar. Pada ikon jalan, pilih Tangga batu dan seret dari kaki bukit ke puncak. Pilih Jembatan lengkung dari ikon bangunan dan klik di tengah sungai. Gambar jalan melintasi tembok untuk membuka gerbang. Pilih tetes air untuk membuat kolam. Pilih Keringkan untuk menghapus sebagian air. Jembatan dapat melintasi air. Bangunan lain perlu lahan kering. Di menu roda gigi, pilih musim dan kekuatan angin.</p>
+<p><b>Satwa</b> · Pilih Taman untuk menempatkan kambing di lahan kering. Pilih Air lalu Ikan koi untuk mengisi kolam. Koi akan mencari air di dekatnya jika kolam dikeringkan. Kalau kolam habis, koi ikut terangkat. Ctrl+Z mengembalikan keduanya.</p>
+<p id="status"></p>
+<button id="backup">Unduh simpanan</button> <button id="restore">Buka simpanan</button>
+<input type="file" hidden id="load" accept=".json">
+<h4>Pilih awal permainan</h4>
+<button id="lakeStart8">Danau Awan</button> <button id="lantern7">Kota Lentera</button> <button id="cloud">Serambi Awan</button> <button id="garden">Taman koi</button> <button id="fairy">Pulau peri</button> <button id="empty">Lahan kosong</button> <button id="village">Desa kecil</button> <button id="royal">Kerajaan megah</button>
+<p><small>Tekstur batu dan genteng dari Poly Haven · Castle Brick 07 dan Ceramic Roof 01 (CC0). Warna dan skala disesuaikan untuk Lembah Peri.</small></p>
+<p><small>Perubahan peta bisa diurungkan dengan Ctrl+Z. Unduh simpanan sebelum memindahkan file game.</small></p>
+</dialog>
+<div id="boot">Menyiapkan Lembah Peri…</div>
+
+<script src="vendor/three.js"></script>
+<script src="assets/art.js"></script>
+<script src="assets/hud.js"></script>
+<script src="assets/textures.js"></script>
+<script src="assets/model.js"></script>
+<script src="assets/catalog.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
